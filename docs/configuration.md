@@ -83,7 +83,7 @@ api_key_env = ""
 home_dir = "~/.openfang"             # OpenFang home directory
 data_dir = "~/.openfang/data"        # SQLite databases and data files
 log_level = "info"                   # trace | debug | info | warn | error
-api_listen = "127.0.0.1:50051"      # HTTP/WS API bind address
+api_listen = "0.0.0.0:50051"        # HTTP/WS API bind address
 network_enabled = false              # Enable OFP peer-to-peer network
 api_key = ""                         # API Bearer token (empty = unauthenticated)
 mode = "default"                     # stable | default | dev
@@ -227,7 +227,7 @@ These fields sit at the root of `config.toml` (not inside any `[section]`).
 | `home_dir` | path | `~/.openfang` | OpenFang home directory. Stores config, agents, skills. |
 | `data_dir` | path | `~/.openfang/data` | Directory for SQLite databases and persistent data. |
 | `log_level` | string | `"info"` | Log verbosity. One of: `trace`, `debug`, `info`, `warn`, `error`. |
-| `api_listen` | string | `"127.0.0.1:50051"` | Bind address for the HTTP/WebSocket/SSE API server. |
+| `api_listen` | string | `"0.0.0.0:50051"` | Bind address for the HTTP/WebSocket/SSE API server. Can be overridden at runtime via the `OPENFANG_LISTEN` environment variable (takes highest priority). |
 | `network_enabled` | bool | `false` | Enable the OFP peer-to-peer network layer. |
 | `api_key` | string | `""` (empty) | API authentication key. When set, all endpoints except `/api/health` require `Authorization: Bearer <key>`. Empty means unauthenticated (local development only). |
 | `mode` | string | `"default"` | Kernel operating mode. See below. |
@@ -1280,6 +1280,15 @@ usage_footer = "tokens"
 ## Environment Variables
 
 Complete table of all environment variables referenced by the configuration. None of these are read by the config file itself -- they are read at runtime by the kernel and channel adapters.
+
+### Kernel / Daemon
+
+These variables control the daemon itself and take the **highest priority** — they override both the config file and compiled defaults. Set them as Railway environment variables (or in your shell / `.env` file) to configure the daemon without touching `config.toml`.
+
+| Variable | Overrides | Description |
+|----------|-----------|-------------|
+| `OPENFANG_LISTEN` | `api_listen` | HTTP/WebSocket/SSE API bind address. Set to `0.0.0.0:50051` (or any port) to accept connections from all network interfaces. **Required on Railway** so health checks and external traffic can reach the server. Example: `OPENFANG_LISTEN=0.0.0.0:50051`. |
+| `OPENFANG_HOME` | `home_dir` | OpenFang home directory. Defaults to `~/.openfang`. Useful in containerised environments where the home directory is non-standard. Example: `OPENFANG_HOME=/data/openfang`. |
 
 ### LLM Provider Keys
 
