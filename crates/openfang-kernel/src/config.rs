@@ -70,8 +70,9 @@ pub fn load_config(path: Option<&Path>) -> KernelConfig {
                     }
 
                     match root_value.try_into::<KernelConfig>() {
-                        Ok(config) => {
+                        Ok(mut config) => {
                             info!(path = %config_path.display(), "Loaded configuration");
+                            apply_env_overrides(&mut config);
                             return config;
                         }
                         Err(e) => {
@@ -106,7 +107,32 @@ pub fn load_config(path: Option<&Path>) -> KernelConfig {
         );
     }
 
-    KernelConfig::default()
+    let mut config = KernelConfig::default();
+    apply_env_overrides(&mut config);
+    config
+}
+
+/// Apply environment variable overrides to a loaded config.
+///
+/// Environment variables take the highest priority — they override both the
+/// config file and compiled defaults. This is the recommended approach for
+/// Railway and other PaaS deployments where config files cannot be modified.
+///
+/// Supported overrides:
+/// - `OPENFANG_LISTEN` — overrides `api_listen` (e.g. `0.0.0.0:50051`)
+fn apply_env_overrides(config: &mut KernelConfig) {
+    // OPENFANG_LISTEN overrides the HTTP/WS API bind address.
+    // Required on Railway and similar platforms where the server must bind to
+    // all interfaces (0.0.0.0) so health checks and external traffic can reach it.
+    if let Ok(listen) = std::env::var("OPENFANG_LISTEN") {
+        if !listen.trim().is_empty() {
+            tracing::info!(
+                address = %listen,
+                "Overriding api_listen from OPENFANG_LISTEN environment variable"
+            );
+            config.api_listen = listen;
+        }
+    }
 }
 
 /// Resolve config includes by deep-merging included files into the root value.
