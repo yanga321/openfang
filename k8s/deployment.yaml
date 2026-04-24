@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega-bot
+  labels:
+    app: omega-bot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: omega-bot
+  template:
+    metadata:
+      labels:
+        app: omega-bot
+    spec:
+      containers:
+        - name: bot
+          image: project-omega:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: omega-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: logs
+              mountPath: /app/logs
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: omega-data-pvc
+        - name: logs
+          emptyDir: {}

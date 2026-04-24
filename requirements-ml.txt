@@ -1,0 +1,42 @@
+# ================================================================
+# Project Omega - OPTIONAL Full Research Stack
+# Install on top of requirements.txt when running the advanced
+# deep-learning, reinforcement-learning and local-LLM components.
+# These dependencies are large and often require a GPU / CUDA.
+# ================================================================
+
+# Deep Learning
+torch>=2.2.0
+torchvision>=0.17.0
+pytorch-lightning>=2.2.0
+transformers>=4.37.0
+accelerate>=0.27.0
+
+# Reinforcement Learning
+gymnasium>=0.29.0
+stable-baselines3>=2.2.0
+# ray[rllib]>=2.9.0   # heavy; install manually on GPU nodes
+
+# Meta-Learning
+# learn2learn>=0.2.0
+# higher>=0.2.1
+
+# Gradient boosting extras
+lightgbm>=4.3.0
+
+# Additional TA & backtesting
+pandas-ta>=0.3.14b0
+# vectorbt>=0.26.0
+
+# LLM stack
+anthropic>=0.18.0
+ollama>=0.3.0
+# vllm>=0.3.0  # GPU only
+
+# Computer vision (for candlestick pattern CNN)
+opencv-python-headless>=4.9.0
+pillow>=10.2.0
+
+# Sentiment / NLP
+nltk>=3.8.1
+textblob>=0.18.0

@@ -1,0 +1,46 @@
+app:
+  name: "Project Omega"
+  version: "2.0.0"
+  environment: "production"
+  debug: false
+
+telegram:
+  bot_token: "${TELEGRAM_BOT_TOKEN}"
+  admin_users:
+    - "${ADMIN_USER_ID}"
+
+pocket_option:
+  ssid: "${POCKET_OPTION_SSID}"
+  demo_ssid: "${PO_DEMO_SSID}"
+  is_demo: false
+  websocket_url: "wss://ws.pocketoption.com/v2"
+
+llm:
+  provider: "openai"
+  model: "gpt-4o-mini"
+
+database:
+  url: "postgresql+asyncpg://omega:omega@postgres:5432/omega_trading"
+
+redis:
+  url: "redis://redis:6379/0"
+
+risk:
+  base_risk_per_trade: 0.01
+  max_risk_per_trade: 0.03
+  daily_loss_limit: 0.05
+  max_drawdown: 0.15
+  consecutive_loss_limit: 3
+  cvar_confidence: 0.99
+  kelly_fraction: 0.25
+
+trading:
+  default_expiry_seconds: 300
+  min_payout: 0.80
+  assets:
+    - EURUSD_otc
+    - GBPUSD_otc
+    - USDJPY_otc
+    - AUDUSD_otc
+    - USDCAD_otc
+    - NZDUSD_otc
